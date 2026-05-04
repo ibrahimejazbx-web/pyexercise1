@@ -1,0 +1,79 @@
+
+class PaymentMethod:
+    total_transactions = 0  # static variable
+
+    def __init__(self, account_holder, balance):
+        self.account_holder = account_holder
+        self.balance = balance
+
+    def process_payment(self, amount):
+        raise NotImplementedError("Subclasses must implement this method")
+
+    def get_payment_status(self):
+        raise NotImplementedError("Subclasses must implement this method")
+
+    def validate_account(self):
+        raise NotImplementedError("Subclasses must implement this method")
+
+
+class CreditCard(PaymentMethod):
+    def __init__(self, account_holder, balance, credit_limit):
+        super().__init__(account_holder, balance)
+        self.credit_limit = credit_limit
+        self.status = "Pending"
+
+    def process_payment(self, amount):
+        if amount > self.balance + self.credit_limit:
+            self.status = "Transaction Declined"
+            print(self.status)
+        else:
+            self.balance -= amount
+            PaymentMethod.total_transactions += 1
+            self.status = "Payment Approved"
+
+    def get_payment_status(self):
+        return self.status
+
+    def validate_account(self):
+        pass
+
+
+class MealPlan(PaymentMethod):
+    def __init__(self, account_holder, balance):
+        super().__init__(account_holder, balance)
+        self.status = "Pending"
+
+    def validate_account(self):
+        if self.balance < 0:
+            self.balance = 0
+
+    def process_payment(self, amount):
+        if self.balance >= amount:
+            self.balance -= amount
+            PaymentMethod.total_transactions += 1
+            self.status = "Meal Payment Successful"
+        else:
+            self.status = "Insufficient Meal Plan Balance"
+            print(self.status)
+
+    def get_payment_status(self):
+        return self.status
+
+
+def run_payment_system():
+    print("\n--- Lehman Campus Payment System ---")
+
+    payment_queue = [
+        CreditCard("Alex", 100.0, 200.0),
+        MealPlan("Jamie", 75.0)
+    ]
+
+    for payment in payment_queue:
+        payment.process_payment(50.0)
+        print(payment.get_payment_status())
+
+    print("Total Transactions:", PaymentMethod.total_transactions)
+
+
+if __name__ == "__main__":
+    run_payment_system()
